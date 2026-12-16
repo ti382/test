@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>なでなでゲーム</title>
+<style>
+:root{--bg:#fff7ee;--fg:#4a3426;--track:#f1dfcc;--bar:#ff8fa3;--card:#ffffff;--accent:#ff6b88;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241a16;--fg:#f6e7da;--track:#4a3a32;--bar:#ff8fa3;--card:#33261f;--accent:#ff7f98;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241a16;--fg:#f6e7da;--track:#4a3a32;--bar:#ff8fa3;--card:#33261f;--accent:#ff7f98;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;overflow:hidden;user-select:none;-webkit-user-select:none}
+h1{font-size:1.3rem;margin:0}
+.msg{min-height:1.5em;font-size:1rem;margin:0}
+.gauge{width:min(80vw,360px);height:22px;background:var(--track);border-radius:11px;overflow:hidden}
+.bar{height:100%;width:0;background:var(--bar);border-radius:11px;transition:width .15s}
+#pet{width:min(70vw,280px);aspect-ratio:1;cursor:grab;touch-action:none;padding:12px;border-radius:32px;background:var(--card);box-sizing:border-box}
+#pet svg{width:100%;height:100%;display:block;overflow:visible}
+.o{stroke:#8c7b75;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.tail{transform-origin:150px 168px;animation:wag 2.4s ease-in-out infinite alternate}
+@keyframes wag{from{transform:rotate(-6deg)}to{transform:rotate(10deg)}}
+#pet[data-mood="2"] .tail,#pet[data-mood="3"] .tail{animation-duration:.7s}
+.bodyg{transform-origin:100px 200px;animation:br 3s ease-in-out infinite}
+@keyframes br{50%{transform:scaleY(1.025)}}
+.head{transform-origin:100px 150px;transform:rotate(var(--tilt,0deg)) translateX(var(--shift,0px));transition:transform .12s ease-out}
+.neck{transform-origin:100px 175px;transform:rotate(calc(var(--tilt,0deg)*.5)) translateX(calc(var(--shift,0px)*.5));transition:transform .12s ease-out}
+.ear{animation:tw 5s infinite}
+.ear.l{transform-origin:68px 60px}
+.ear.r{transform-origin:132px 60px;animation-delay:2.2s}
+@keyframes tw{0%,90%,100%{transform:rotate(0)}94%{transform:rotate(-8deg)}97%{transform:rotate(3deg)}}
+.blush{opacity:.3;transition:opacity .3s}
+#pet[data-mood="1"] .blush{opacity:.6}
+#pet[data-mood="2"] .blush,#pet[data-mood="3"] .blush{opacity:1}
+.eh,.ec,.ms{display:none}
+#pet[data-mood="2"] .eo,#pet[data-mood="3"] .eo{display:none}
+#pet[data-mood="2"] .eh,#pet[data-mood="3"] .eh{display:inline}
+#pet[data-mood="2"] .ms,#pet[data-mood="3"] .ms{display:inline}
+#pet[data-mood="2"] .mo,#pet[data-mood="3"] .mo{display:none}
+#pet.rub .eo,#pet.rub .eh{display:none}
+#pet.rub .ec{display:inline}
+#pet.fast .ec,#pet.fast .eh{display:none}
+#pet.fast .eo{display:inline}
+.heart{position:fixed;pointer-events:none;font-size:1.6rem;animation:up 1s ease-out forwards}
+@keyframes up{to{transform:translateY(-80px);opacity:0}}
+#clear{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center}
+#clear.show{display:flex}
+#clear h2{font-size:2rem;margin:0}
+button{font:inherit;padding:10px 24px;border:0;border-radius:999px;background:var(--accent);color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>なでなでゲーム</h1>
+<p class="msg" id="msg">なでて仲良くなろう</p>
+<div id="pet" data-mood="0">
+<!-- ここが猫のイラスト。自作に差し替える場合は、この<svg>を<img>に置き換えます（data-moodの値0〜3で表情を切り替えられます） -->
+<svg viewBox="0 0 200 200" aria-label="白い猫">
+<g class="tail"><path d="M150 168 C188 165 192 122 170 112" fill="none" class="o" style="stroke-width:19"/><path d="M150 168 C188 165 192 122 170 112" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/></g>
+<g class="bodyg"><ellipse cx="100" cy="172" rx="52" ry="38" fill="#fff" class="o"/><ellipse cx="80" cy="196" rx="13" ry="7" fill="#fff" class="o"/><ellipse cx="120" cy="196" rx="13" ry="7" fill="#fff" class="o"/></g>
+<g class="neck"><path d="M82 136 Q80 160 86 178 L114 178 Q120 160 118 136 Z" fill="#fff"/><path d="M82 140 Q80 160 86 176 M118 140 Q120 160 114 176" fill="none" class="o"/></g>
+<g class="head">
+<g class="ear l"><path d="M52 72 L46 20 L90 48 Z" fill="#fff" class="o"/><path d="M57 60 L54 34 L78 50 Z" fill="#ffc6d0"/></g>
+<g class="ear r"><path d="M148 72 L154 20 L110 48 Z" fill="#fff" class="o"/><path d="M143 60 L146 34 L122 50 Z" fill="#ffc6d0"/></g>
+<ellipse cx="100" cy="95" rx="58" ry="50" fill="#fff" class="o"/>
+<path d="M88 48 Q100 58 112 48" fill="none" stroke="#dfe6ef" stroke-width="3" stroke-linecap="round"/>
+<ellipse class="blush" cx="62" cy="109" rx="10" ry="6" fill="#ffb3c1"/><ellipse class="blush" cx="138" cy="109" rx="10" ry="6" fill="#ffb3c1"/>
+<g class="eo"><ellipse cx="75" cy="95" rx="10" ry="13" fill="#5aa7e6" stroke="#3a4a66" stroke-width="2"/><ellipse cx="75" cy="97" rx="5" ry="8" fill="#24324d"/><circle cx="72" cy="90" r="3.5" fill="#fff"/><circle cx="79" cy="101" r="1.8" fill="#fff"/>
+<ellipse cx="125" cy="95" rx="10" ry="13" fill="#5aa7e6" stroke="#3a4a66" stroke-width="2"/><ellipse cx="125" cy="97" rx="5" ry="8" fill="#24324d"/><circle cx="122" cy="90" r="3.5" fill="#fff"/><circle cx="129" cy="101" r="1.8" fill="#fff"/></g>
+<g class="eh" fill="none" stroke="#3a4a66" stroke-width="3.5" stroke-linecap="round"><path d="M64 99 Q75 83 86 99"/><path d="M114 99 Q125 83 136 99"/></g>
+<g class="ec" fill="none" stroke="#3a4a66" stroke-width="3.5" stroke-linecap="round"><path d="M64 94 Q75 106 86 94"/><path d="M114 94 Q125 106 136 94"/></g>
+<path d="M95 106 L105 106 L100 112 Z" fill="#ffa8b8"/>
+<path class="mo" d="M100 112 Q95 119 90 115 M100 112 Q105 119 110 115" fill="none" stroke="#8c7b75" stroke-width="2" stroke-linecap="round"/>
+<path class="ms" d="M91 115 Q100 129 109 115 Z" fill="#ff8fa3" stroke="#8c7b75" stroke-width="2" stroke-linejoin="round"/>
+<g stroke="#b9aaa4" stroke-width="1.5" stroke-linecap="round"><path d="M52 110 L28 106"/><path d="M52 116 L28 122"/><path d="M148 110 L172 106"/><path d="M148 116 L172 122"/></g>
+</g>
+</svg>
+</div>
+<div class="gauge"><div class="bar" id="bar"></div></div>
+<div id="clear"><h2>クリア！🎉</h2><p>すっかり仲良しになりました</p><button id="again">もう一度あそぶ</button></div>
+<script>
+(function(){
+var pet=document.getElementById('pet'),bar=document.getElementById('bar'),msg=document.getElementById('msg'),
+clear=document.getElementById('clear'),again=document.getElementById('again');
+var gauge=0,done=false,down=false,lx=0,ly=0,acc=0,timer=null,ft=null,pt=null,locked=false,off=false,lt=0,wd=0,wt=0;
+var MAX_SPEED=1.3; // これより速くなでる（px/ms）とゲージがたまらない
+function mood(){return gauge>=100?3:gauge>=60?2:gauge>=30?1:0;}
+function text(){return gauge>=100?'大満足！':gauge>=60?'ゴロゴロ言ってる…':gauge>=30?'嬉しそう':'なでて仲良くなろう';}
+function heart(x,y){var h=document.createElement('span');h.className='heart';h.textContent='💗';
+h.style.left=(x-12+Math.random()*24)+'px';h.style.top=(y-12)+'px';document.body.appendChild(h);
+setTimeout(function(){h.remove();},1000);}
+function add(n,x,y){
+if(done)return;
+gauge=Math.min(100,gauge+n);bar.style.width=gauge+'%';pet.dataset.mood=mood();msg.textContent=text();
+pet.classList.add('rub');clearTimeout(timer);timer=setTimeout(function(){pet.classList.remove('rub');},150);
+if(gauge>=100){done=true;setTimeout(function(){clear.classList.add('show');},500);}
+}
+pet.addEventListener('pointerdown',function(e){down=true;lx=e.clientX;ly=e.clientY;acc=0;lt=e.timeStamp;wd=0;wt=0;
+try{pet.setPointerCapture(e.pointerId);}catch(_){}
+if(e.target.closest&&e.target.closest('.head')){add(2);heart(e.clientX,e.clientY);}});
+pet.addEventListener('pointermove',function(e){
+if(!down&&e.pointerType!=='mouse')return;
+var r=pet.getBoundingClientRect(),nx=(e.clientX-r.left)/r.width-.5;
+var el=document.elementFromPoint(e.clientX,e.clientY),onHead=!!(el&&el.closest&&el.closest('.head'));
+if(onHead){pet.style.setProperty('--tilt',(nx*18)+'deg');pet.style.setProperty('--shift',(nx*12)+'px');}else{relax();}
+var d=Math.hypot(e.clientX-lx,e.clientY-ly),dt=e.timeStamp-lt;lx=e.clientX;ly=e.clientY;lt=e.timeStamp;
+clearTimeout(pt);pt=setTimeout(unlock,300);
+if(locked)return;
+if(!onHead){wd=0;wt=0;acc=0;if(!done){off=true;msg.textContent='頭をなでてね';}return;}
+if(off){off=false;if(!done)msg.textContent=text();}
+if(dt>80){wd=0;wt=0;}else{wd+=d;wt+=dt;}
+if(wt<40)return;
+var sp=wd/wt,w=wd;wd=0;wt=0;
+if(w<2)return;
+if(sp>MAX_SPEED){locked=true;pet.classList.remove('rub');pet.classList.add('fast');msg.textContent='速すぎ！いったん止めてね';return;}
+add(w*0.06);acc+=w;
+if(acc>45){acc=0;heart(e.clientX,e.clientY);}
+});
+function relax(){pet.style.setProperty('--tilt','0deg');pet.style.setProperty('--shift','0px');}
+function unlock(){var was=locked||off;locked=false;off=false;wd=0;wt=0;pet.classList.remove('fast');if(was&&!done)msg.textContent=text();}
+function up(){down=false;relax();unlock();}
+pet.addEventListener('pointerup',up);pet.addEventListener('pointercancel',up);
+pet.addEventListener('pointerenter',function(e){lx=e.clientX;ly=e.clientY;lt=e.timeStamp;wd=0;wt=0;});
+pet.addEventListener('pointerleave',function(){if(!down){relax();unlock();}});
+again.addEventListener('click',function(){gauge=0;done=false;bar.style.width='0';pet.dataset.mood=0;
+msg.textContent=text();clear.classList.remove('show');});
+})();
+</script>
+</body>
+</html>
